@@ -587,6 +587,9 @@ class LiveWorker:
 
         self.log(f"STATUS: {total_trades} trades, {win_rate:.1f}% win rate, ${total_profit:.2f} total P/L, {pending} pending | Runtime: {runtime}")
 
+        # Update sheets on every status log
+        self.sheets.update_summary(self.bots)
+
     def run(self):
         """Main loop"""
         print("=" * 70)
