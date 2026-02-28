@@ -4,7 +4,7 @@
     "builder": "NIXPACKS"
   },
   "deploy": {
-    "startCommand": "python live_worker.py --no-sheets",
+    "startCommand": "python live_worker.py --sheets-id 1KUL05Qx0E1qcxOv41LqrsjJsIuIP9-FPapCF7VgPIiE",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }

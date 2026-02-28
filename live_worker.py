@@ -391,18 +391,33 @@ class SheetsReporter:
                 import gspread
                 from google.oauth2.service_account import Credentials
 
-                creds_file = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS',
-                                             'service_account.json')
+                scopes = ['https://spreadsheets.google.com/feeds',
+                         'https://www.googleapis.com/auth/drive']
 
-                if os.path.exists(creds_file):
-                    scopes = ['https://spreadsheets.google.com/feeds',
-                             'https://www.googleapis.com/auth/drive']
-                    creds = Credentials.from_service_account_file(creds_file, scopes=scopes)
+                creds = None
+
+                # Try environment variable first (for Railway - JSON string)
+                creds_json = os.environ.get('GOOGLE_CREDENTIALS_JSON')
+                if creds_json:
+                    import json as json_module
+                    creds_dict = json_module.loads(creds_json)
+                    creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+                    print("Using credentials from GOOGLE_CREDENTIALS_JSON env var")
+
+                # Fall back to file
+                if not creds:
+                    creds_file = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS',
+                                                 'service_account.json')
+                    if os.path.exists(creds_file):
+                        creds = Credentials.from_service_account_file(creds_file, scopes=scopes)
+                        print(f"Using credentials from file: {creds_file}")
+
+                if creds:
                     self.gc = gspread.authorize(creds)
                     self.sheet = self.gc.open_by_key(spreadsheet_id)
                     print(f"Connected to Google Sheet: {self.sheet.title}")
                 else:
-                    print("No credentials file found, sheets disabled")
+                    print("No credentials found, sheets disabled")
                     self.enabled = False
             except Exception as e:
                 print(f"Sheets setup failed: {e}")
